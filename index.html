@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocab Velocity - Vocabulary Improvement Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .handwritten {
+            font-family: 'Comic Neue', cursive;
+        }
+
+        /* Custom Scrollbar */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .dark textarea::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="bg-slate-900 dark:bg-slate-950 text-white p-4 shadow-lg sticky top-0 z-50 border-b border-transparent dark:border-slate-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i data-lucide="sparkles" class="w-8 h-8 text-amber-400"></i>
+                <div>
+                    <h1 class="text-xl font-bold leading-none">Vocab <span class="text-amber-400">Velocity</span></h1>
+                    <p class="text-xs text-slate-400 mt-1">Precision Word Choice Engine</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                 <div class="text-xs font-mono text-slate-500 bg-slate-800 px-3 py-1 rounded-full hidden sm:block">
+                    Teacher Mode: Active
+                </div>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all shadow-sm ring-1 ring-white/10">
+                    <i id="icon-moon" data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    <i id="icon-sun" data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 overflow-x-hidden">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- LEVEL 1: THE SYNONYM SWAP -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-teal-600 dark:bg-teal-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="refresh-ccw" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Synonym Swap</span>
+                        </div>
+                        <button onclick="loadNewChallenge('beginner')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-teal-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                        <div class="p-6 border-b border-teal-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Boring Sentence</p>
+                            <h2 id="kernel-beginner" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The dog was <span class="bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 px-1 rounded">big</span>.</h2>
+                            
+                            <div class="bg-teal-50 dark:bg-teal-900/30 border border-teal-100 dark:border-teal-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-1">The Mission</p>
+                                <p id="constraint-beginner" class="text-teal-900 dark:text-teal-100 font-medium">Replace the highlighted word with one that implies strength.</p>
+                            </div>
+                        </div>
+
+                        <textarea id="editor-beginner" class="w-full h-48 p-4 text-lg leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none handwritten transition-colors" placeholder="Upgrade the sentence here..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('beginner')" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Stronger Words
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-beginner" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-teal-500 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Options</h4>
+                            <p id="solution-beginner" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEVEL 2: THE VIVID IMAGE -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-orange-600 dark:bg-orange-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="image" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Vivid Image</span>
+                        </div>
+                        <button onclick="loadNewChallenge('advanced')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-orange-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                         <div class="p-6 border-b border-orange-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Dull Description</p>
+                            <h2 id="kernel-advanced" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The house was <span class="bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 px-1 rounded">old</span>.</h2>
+                            
+                            <div class="bg-orange-50 dark:bg-orange-900/30 border border-orange-100 dark:border-orange-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-1">The Mission</p>
+                                <p id="constraint-advanced" class="text-orange-900 dark:text-orange-100 font-medium">Use a word that implies it is falling apart.</p>
+                            </div>
+                        </div>
+                        
+                        <textarea id="editor-advanced" class="w-full h-48 p-4 text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none font-serif transition-colors" placeholder="Paint a picture with words..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('advanced')" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Precise Vocabulary
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-advanced" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-orange-500 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Options</h4>
+                            <p id="solution-advanced" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEVEL 3: THE PRECISION ENGINEER -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-cyan-700 dark:bg-cyan-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Academic</span>
+                        </div>
+                        <button onclick="loadNewChallenge('insanity')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-cyan-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                         <div class="p-6 border-b border-cyan-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Informal Waffle</p>
+                            <h2 id="kernel-insanity" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The writer <span class="bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 px-1 rounded">shows</span> this theme.</h2>
+                            
+                            <div class="bg-cyan-50 dark:bg-cyan-900/30 border border-cyan-100 dark:border-cyan-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider mb-1">The Mission</p>
+                                <p id="constraint-insanity" class="text-cyan-900 dark:text-cyan-100 font-medium">Use an analytical verb that means 'to make clear'.</p>
+                            </div>
+                        </div>
+
+                        <textarea id="editor-insanity" class="w-full h-48 p-4 text-sm leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none font-mono transition-colors" placeholder="Elevate the register..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('insanity')" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Formal Vocabulary
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-insanity" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-cyan-600 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Options</h4>
+                            <p id="solution-insanity" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- DATASETS (100+ Entries per level) ---
+
+        // Helper to wrap text in span
+        function highlight(text) {
+            return `<span class="bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 px-1 rounded">${text}</span>`;
+        }
+        function highlightAdv(text) {
+            return `<span class="bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 px-1 rounded">${text}</span>`;
+        }
+        function highlightIns(text) {
+            return `<span class="bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 px-1 rounded">${text}</span>`;
+        }
+
+        // Level 1: The Synonym Swap (Year 3-6)
+        const beginnerData = [
+            // Original 40
+            { kernel: `The dog was ${highlight("big")}.`, constraint: "Replace with a word implying strength.", solution: "massive, hulking, muscular" },
+            { kernel: `The dog was ${highlight("big")}.`, constraint: "Replace with a word implying enormous size.", solution: "gigantic, colossal, immense" },
+            { kernel: `He ${highlight("went")} to the door.`, constraint: "Replace with a word implying speed.", solution: "dashed, sprinted, raced" },
+            { kernel: `He ${highlight("went")} to the door.`, constraint: "Replace with a word implying fear.", solution: "crept, tiptoed, edged" },
+            { kernel: `She ${highlight("said")}, "Stop!"`, constraint: "Replace with a word implying volume.", solution: "shouted, screamed, bellowed" },
+            { kernel: `She ${highlight("said")}, "Stop!"`, constraint: "Replace with a word implying quiet.", solution: "whispered, murmured, hissed" },
+            { kernel: `The cake was ${highlight("good")}.`, constraint: "Replace with a word about taste.", solution: "delicious, tasty, scrumptious" },
+            { kernel: `The weather was ${highlight("bad")}.`, constraint: "Replace with a word meaning stormy.", solution: "stormy, terrible, atrocious" },
+            { kernel: `The man was ${highlight("mad")}.`, constraint: "Replace with a stronger word.", solution: "furious, angry, enraged" },
+            { kernel: `The girl was ${highlight("happy")}.`, constraint: "Replace with a word meaning very happy.", solution: "overjoyed, delighted, ecstatic" },
+            { kernel: `The car was ${highlight("fast")}.`, constraint: "Replace with a word meaning rapid.", solution: "speedy, rapid, swift" },
+            { kernel: `The house was ${highlight("small")}.`, constraint: "Replace with a word meaning tight or squashed.", solution: "cramped, tiny, miniature" },
+            { kernel: `He ${highlight("looked")} at the picture.`, constraint: "Replace with a word meaning stared.", solution: "stared, gazed, peered" },
+            { kernel: `The water was ${highlight("cold")}.`, constraint: "Replace with a stronger word.", solution: "freezing, icy, chilly" },
+            { kernel: `It was a ${highlight("hot")} day.`, constraint: "Replace with a word implying burning.", solution: "scorching, boiling, sizzling" },
+            { kernel: `The test was ${highlight("hard")}.`, constraint: "Replace with a word meaning difficult.", solution: "difficult, tricky, challenging" },
+            { kernel: `The story was ${highlight("sad")}.`, constraint: "Replace with a word meaning upsetting.", solution: "upsetting, heartbreaking, tragic" },
+            { kernel: `I was ${highlight("scared")}.`, constraint: "Replace with a stronger word.", solution: "terrified, petrified, frightened" },
+            { kernel: `The room was ${highlight("dirty")}.`, constraint: "Replace with a word meaning messy.", solution: "messy, filthy, untidy" },
+            { kernel: `She ${highlight("ran")} away.`, constraint: "Replace with a word meaning escaped.", solution: "fled, escaped, bolted" },
+            { kernel: `The noise was ${highlight("loud")}.`, constraint: "Replace with a word meaning deafening.", solution: "deafening, noisy, thunderous" },
+            { kernel: `He is ${highlight("smart")}.`, constraint: "Replace with a word meaning clever.", solution: "clever, intelligent, brainy" },
+            { kernel: `The cat is ${highlight("nice")}.`, constraint: "Replace with a word meaning friendly.", solution: "friendly, affectionate, gentle" },
+            { kernel: `The rock was ${highlight("hard")}.`, constraint: "Replace with a word meaning solid.", solution: "solid, tough, unbreakable" },
+            { kernel: `The light was ${highlight("bright")}.`, constraint: "Replace with a word meaning blinding.", solution: "blinding, dazzling, shining" },
+            { kernel: `The ghost was ${highlight("scary")}.`, constraint: "Replace with a word meaning spooky.", solution: "spooky, creepy, terrifying" },
+            { kernel: `He ${highlight("got")} a present.`, constraint: "Replace with a word meaning received.", solution: "received, accepted, earned" },
+            { kernel: `She ${highlight("liked")} the movie.`, constraint: "Replace with a word meaning loved.", solution: "loved, enjoyed, adored" },
+            { kernel: `The flower was ${highlight("pretty")}.`, constraint: "Replace with a word meaning beautiful.", solution: "beautiful, lovely, gorgeous" },
+            { kernel: `The giant was ${highlight("ugly")}.`, constraint: "Replace with a word meaning hideous.", solution: "hideous, grotesque, repulsive" },
+            { kernel: `The bird ${highlight("flew")} up.`, constraint: "Replace with a word meaning went up fast.", solution: "soared, swooped, rocketed" },
+            { kernel: `I ${highlight("ate")} the burger.`, constraint: "Replace with a word meaning ate quickly.", solution: "devoured, gobbled, wolfed" },
+            { kernel: `He ${highlight("held")} the baby.`, constraint: "Replace with a word meaning held gently.", solution: "cradled, embraced, hugged" },
+            { kernel: `The glass ${highlight("broke")}.`, constraint: "Replace with a word meaning broke into pieces.", solution: "shattered, smashed, cracked" },
+            { kernel: `The knife was ${highlight("sharp")}.`, constraint: "Replace with a word meaning it could cut.", solution: "razor-sharp, cutting, keen" },
+            { kernel: `The night was ${highlight("dark")}.`, constraint: "Replace with a word meaning no light.", solution: "pitch-black, gloomy, dim" },
+            { kernel: `The hill was ${highlight("steep")}.`, constraint: "Replace with a word meaning hard to climb.", solution: "vertical, sharp, sheer" },
+            { kernel: `The clown was ${highlight("funny")}.`, constraint: "Replace with a word meaning made you laugh.", solution: "hilarious, amusing, comical" },
+            { kernel: `The smell was ${highlight("bad")}.`, constraint: "Replace with a word meaning stinky.", solution: "stinky, awful, disgusting" },
+            { kernel: `The king was ${highlight("rich")}.`, constraint: "Replace with a word meaning had lots of money.", solution: "wealthy, loaded, affluent" },
+            
+            // New Entries (41-100)
+            { kernel: `The beggar was ${highlight("poor")}.`, constraint: "Replace with a word meaning having nothing.", solution: "destitute, penniless, impoverished" },
+            { kernel: `The game was ${highlight("fun")}.`, constraint: "Replace with a word meaning exciting.", solution: "exciting, thrilling, enjoyable" },
+            { kernel: `The animal was ${highlight("wild")}.`, constraint: "Replace with a word meaning fierce.", solution: "ferocious, untamed, savage" },
+            { kernel: `The teacher was ${highlight("kind")}.`, constraint: "Replace with a word meaning caring.", solution: "caring, gentle, thoughtful" },
+            { kernel: `The student was ${highlight("lazy")}.`, constraint: "Replace with a word meaning inactive.", solution: "idle, sluggish, inactive" },
+            { kernel: `The car was ${highlight("slow")}.`, constraint: "Replace with a word meaning dragging.", solution: "sluggish, crawling, creeping" },
+            { kernel: `The hole was ${highlight("deep")}.`, constraint: "Replace with a word meaning goes down far.", solution: "bottomless, abyssal, cavernous" },
+            { kernel: `The problem was ${highlight("easy")}.`, constraint: "Replace with a word meaning simple.", solution: "simple, basic, straightforward" },
+            { kernel: `The answer was ${highlight("wrong")}.`, constraint: "Replace with a word meaning incorrect.", solution: "incorrect, false, mistaken" },
+            { kernel: `The answer was ${highlight("right")}.`, constraint: "Replace with a word meaning true.", solution: "correct, accurate, true" },
+            { kernel: `The old man was ${highlight("weak")}.`, constraint: "Replace with a word meaning frail.", solution: "frail, feeble, fragile" },
+            { kernel: `The soldier was ${highlight("brave")}.`, constraint: "Replace with a word meaning fearless.", solution: "fearless, courageous, heroic" },
+            { kernel: `The room was ${highlight("quiet")}.`, constraint: "Replace with a word meaning silent.", solution: "silent, still, hushed" },
+            { kernel: `The painting was ${highlight("strange")}.`, constraint: "Replace with a word meaning weird.", solution: "weird, odd, peculiar" },
+            { kernel: `The bed was ${highlight("soft")}.`, constraint: "Replace with a word meaning comfortable.", solution: "comfy, plush, cozy" },
+            { kernel: `The ground was ${highlight("rough")}.`, constraint: "Replace with a word meaning bumpy.", solution: "bumpy, uneven, jagged" },
+            { kernel: `The air was ${highlight("fresh")}.`, constraint: "Replace with a word meaning clean.", solution: "clean, crisp, pure" },
+            { kernel: `The box was ${highlight("heavy")}.`, constraint: "Replace with a word meaning hard to lift.", solution: "weighty, hefty, burdensome" },
+            { kernel: `The feather was ${highlight("light")}.`, constraint: "Replace with a word meaning not heavy.", solution: "weightless, airy, floaty" },
+            { kernel: `The path was ${highlight("crooked")}.`, constraint: "Replace with a word meaning twisting.", solution: "twisting, winding, zigzagging" },
+            { kernel: `The line was ${highlight("straight")}.`, constraint: "Replace with a word meaning direct.", solution: "direct, linear, unbending" },
+            { kernel: `The child was ${highlight("noisy")}.`, constraint: "Replace with a word meaning loud.", solution: "loud, boisterous, rowdy" },
+            { kernel: `The colors were ${highlight("bright")}.`, constraint: "Replace with a word meaning colorful.", solution: "colorful, vivid, glowing" },
+            { kernel: `The cave was ${highlight("empty")}.`, constraint: "Replace with a word meaning nothing inside.", solution: "vacant, hollow, bare" },
+            { kernel: `The shop was ${highlight("full")}.`, constraint: "Replace with a word meaning crowded.", solution: "crowded, packed, stuffed" },
+            { kernel: `He ${highlight("threw")} the ball.`, constraint: "Replace with a word meaning threw hard.", solution: "hurled, launched, tossed" },
+            { kernel: `She ${highlight("caught")} the ball.`, constraint: "Replace with a word meaning grabbed.", solution: "grabbed, snatched, seized" },
+            { kernel: `He ${highlight("cut")} the paper.`, constraint: "Replace with a word meaning sliced.", solution: "sliced, snipped, chopped" },
+            { kernel: `She ${highlight("drew")} a picture.`, constraint: "Replace with a word meaning sketched.", solution: "sketched, scribbled, designed" },
+            { kernel: `He ${highlight("wrote")} a story.`, constraint: "Replace with a word meaning created.", solution: "composed, penned, drafted" },
+            { kernel: `She ${highlight("read")} the book.`, constraint: "Replace with a word meaning looked closely.", solution: "studied, examined, scanned" },
+            { kernel: `He ${highlight("found")} a coin.`, constraint: "Replace with a word meaning discovered.", solution: "discovered, spotted, located" },
+            { kernel: `She ${highlight("lost")} her keys.`, constraint: "Replace with a word meaning dropped.", solution: "misplaced, dropped, forgot" },
+            { kernel: `He ${highlight("made")} a cake.`, constraint: "Replace with a word meaning cooked.", solution: "baked, cooked, created" },
+            { kernel: `She ${highlight("fixed")} the toy.`, constraint: "Replace with a word meaning repaired.", solution: "repaired, mended, patched" },
+            { kernel: `He ${highlight("broke")} the toy.`, constraint: "Replace with a word meaning smashed.", solution: "smashed, crushed, destroyed" },
+            { kernel: `She ${highlight("cleaned")} the room.`, constraint: "Replace with a word meaning washed.", solution: "washed, scrubbed, tidied" },
+            { kernel: `He ${highlight("washed")} the car.`, constraint: "Replace with a word meaning scrubbed.", solution: "scrubbed, rinsed, soaped" },
+            { kernel: `She ${highlight("pushed")} the door.`, constraint: "Replace with a word meaning shoved.", solution: "shoved, pressed, thrust" },
+            { kernel: `He ${highlight("pulled")} the rope.`, constraint: "Replace with a word meaning tugged.", solution: "tugged, yanked, dragged" },
+            { kernel: `She ${highlight("jumped")} over the wall.`, constraint: "Replace with a word meaning leapt.", solution: "leapt, hopped, bounded" },
+            { kernel: `He ${highlight("climbed")} the tree.`, constraint: "Replace with a word meaning went up.", solution: "scaled, scrambled up, ascended" },
+            { kernel: `She ${highlight("fell")} down.`, constraint: "Replace with a word meaning dropped.", solution: "tumbled, collapsed, tripped" },
+            { kernel: `He ${highlight("slept")} all day.`, constraint: "Replace with a word meaning napped.", solution: "dozed, napped, snoozed" },
+            { kernel: `She ${highlight("woke")} up.`, constraint: "Replace with a word meaning got up.", solution: "arose, got up, stirred" },
+            { kernel: `He ${highlight("sat")} on the chair.`, constraint: "Replace with a word meaning rested.", solution: "rested, perched, plopped" },
+            { kernel: `She ${highlight("stood")} up.`, constraint: "Replace with a word meaning rose.", solution: "rose, got up, straightened" },
+            { kernel: `He ${highlight("smiled")} at her.`, constraint: "Replace with a word meaning grinned.", solution: "grinned, beamed, smirked" },
+            { kernel: `She ${highlight("cried")} loudly.`, constraint: "Replace with a word meaning sobbed.", solution: "sobbed, wailed, wept" },
+            { kernel: `He ${highlight("laughed")} at the joke.`, constraint: "Replace with a word meaning giggled.", solution: "giggled, chuckled, roared" },
+            { kernel: `She ${highlight("shouted")} his name.`, constraint: "Replace with a word meaning yelled.", solution: "yelled, called, screamed" },
+            { kernel: `He ${highlight("whispered")} a secret.`, constraint: "Replace with a word meaning spoke softly.", solution: "muttered, breathed, murmured" },
+            { kernel: `She ${highlight("thought")} about it.`, constraint: "Replace with a word meaning wondered.", solution: "wondered, pondered, considered" },
+            { kernel: `He ${highlight("knew")} the answer.`, constraint: "Replace with a word meaning understood.", solution: "understood, realized, grasped" },
+            { kernel: `She ${highlight("wanted")} a cookie.`, constraint: "Replace with a word meaning wished for.", solution: "wished for, desired, craved" },
+            { kernel: `He ${highlight("needed")} help.`, constraint: "Replace with a word meaning required.", solution: "required, begged for, requested" },
+            { kernel: `She ${highlight("loved")} her dog.`, constraint: "Replace with a word meaning adored.", solution: "adored, cherished, cared for" },
+            { kernel: `He ${highlight("hated")} broccoli.`, constraint: "Replace with a word meaning disliked.", solution: "disliked, loathed, detested" },
+            { kernel: `She ${highlight("feared")} the dark.`, constraint: "Replace with a word meaning was scared of.", solution: "dreaded, was afraid of, was terrified of" }
+        ];
+
+        // Level 2: The Vivid Image (Year 7-9)
+        const advancedData = [
+            // Original 35
+            { kernel: `The house was ${highlightAdv("old")}.`, constraint: "Use a word implying it is falling apart.", solution: "dilapidated, crumbling, derelict" },
+            { kernel: `The house was ${highlightAdv("old")}.`, constraint: "Use a word implying history and tradition.", solution: "historic, ancient, antique" },
+            { kernel: `The storm was ${highlightAdv("loud")}.`, constraint: "Use a word describing the vibration.", solution: "thundering, earth-shaking, deafening" },
+            { kernel: `The sun was ${highlightAdv("hot")}.`, constraint: "Use a word implying it was painful.", solution: "searing, blistering, punishing" },
+            { kernel: `The forest was ${highlightAdv("dark")}.`, constraint: "Use a word implying mystery or fear.", solution: "shadowy, gloomy, foreboding" },
+            { kernel: `The girl was ${highlightAdv("sad")}.`, constraint: "Use a word implying deep grief.", solution: "despondent, heartbroken, inconsolable" },
+            { kernel: `The boy was ${highlightAdv("happy")}.`, constraint: "Use a word implying energy and excitement.", solution: "exuberant, ecstatic, elated" },
+            { kernel: `The water was ${highlightAdv("calm")}.`, constraint: "Use a word implying peacefulness.", solution: "tranquil, serene, placid" },
+            { kernel: `The water was ${highlightAdv("calm")}.`, constraint: "Use a word implying it didn't move.", solution: "stagnant, motionless, still" },
+            { kernel: `The monster was ${highlightAdv("ugly")}.`, constraint: "Use a word describing its shape.", solution: "misshapen, deformed, twisted" },
+            { kernel: `The monster was ${highlightAdv("ugly")}.`, constraint: "Use a word describing disgust.", solution: "grotesque, repulsive, vile" },
+            { kernel: `The speech was ${highlightAdv("long")}.`, constraint: "Use a word implying it was boring.", solution: "tedious, monotonous, unending" },
+            { kernel: `The wind was ${highlightAdv("cold")}.`, constraint: "Use a word implying it cut through you.", solution: "biting, piercing, sharp" },
+            { kernel: `The fire was ${highlightAdv("bright")}.`, constraint: "Use a word implying it hurt your eyes.", solution: "blinding, dazzling, radiant" },
+            { kernel: `The crowd was ${highlightAdv("noisy")}.`, constraint: "Use a word implying chaos.", solution: "raucous, rowdy, tumultuous" },
+            { kernel: `The silence was ${highlightAdv("bad")}.`, constraint: "Use a word implying tension.", solution: "oppressive, heavy, suffocating" },
+            { kernel: `The smell was ${highlightAdv("good")}.`, constraint: "Use a word describing a flower or perfume.", solution: "fragrant, aromatic, sweet" },
+            { kernel: `The smell was ${highlightAdv("good")}.`, constraint: "Use a word describing food.", solution: "mouth-watering, savory, appetizing" },
+            { kernel: `The city was ${highlightAdv("busy")}.`, constraint: "Use a word describing movement.", solution: "bustling, chaotic, teeming" },
+            { kernel: `The ground was ${highlightAdv("wet")}.`, constraint: "Use a word implying it was soaked.", solution: "saturated, sodden, waterlogged" },
+            { kernel: `The man was ${highlightAdv("thin")}.`, constraint: "Use a word implying he was sick.", solution: "gaunt, skeletal, emaciated" },
+            { kernel: `The man was ${highlightAdv("thin")}.`, constraint: "Use a word implying he was fit.", solution: "lean, slender, wiry" },
+            { kernel: `The colors were ${highlightAdv("bright")}.`, constraint: "Use a word implying energy.", solution: "vibrant, vivid, electric" },
+            { kernel: `The room was ${highlightAdv("empty")}.`, constraint: "Use a word implying abandonment.", solution: "deserted, desolate, vacant" },
+            { kernel: `The soldier was ${highlightAdv("brave")}.`, constraint: "Use a word implying no fear.", solution: "fearless, courageous, valiant" },
+            { kernel: `The mountain was ${highlightAdv("tall")}.`, constraint: "Use a word implying majesty.", solution: "towering, majestic, soaring" },
+            { kernel: `The fog was ${highlightAdv("thick")}.`, constraint: "Use a word implying you couldn't see.", solution: "dense, impenetrable, opaque" },
+            { kernel: `The knife was ${highlightAdv("dangerous")}.`, constraint: "Use a word implying death.", solution: "lethal, deadly, fatal" },
+            { kernel: `The party was ${highlightAdv("fun")}.`, constraint: "Use a word implying liveliness.", solution: "lively, spirited, entertaining" },
+            { kernel: `The jewels were ${highlightAdv("shiny")}.`, constraint: "Use a word implying sparkle.", solution: "glittering, sparkling, shimmering" },
+            { kernel: `The enemy was ${highlightAdv("mean")}.`, constraint: "Use a word implying cruelty.", solution: "cruel, vicious, ruthless" },
+            { kernel: `The task was ${highlightAdv("easy")}.`, constraint: "Use a word implying no effort.", solution: "effortless, simple, painless" },
+            { kernel: `The street was ${highlightAdv("dirty")}.`, constraint: "Use a word implying poverty/neglect.", solution: "squalid, grimy, filthy" },
+            { kernel: `The rain was ${highlightAdv("light")}.`, constraint: "Use a word describing a mist.", solution: "drizzling, misting, sprinkling" },
+            { kernel: `The car was ${highlightAdv("expensive")}.`, constraint: "Use a word implying luxury.", solution: "luxurious, lavish, premium" },
+            
+            // New Entries (36-100)
+            { kernel: `The dog was ${highlightAdv("loud")}.`, constraint: "Use a word describing a deep sound.", solution: "booming, bellowing, resonant" },
+            { kernel: `The dog was ${highlightAdv("loud")}.`, constraint: "Use a word describing a high-pitched sound.", solution: "piercing, shrill, screeching" },
+            { kernel: `The cat was ${highlightAdv("quiet")}.`, constraint: "Use a word implying stealth.", solution: "stealthy, silent, noiseless" },
+            { kernel: `The mouse was ${highlightAdv("small")}.`, constraint: "Use a word implying insignificance.", solution: "tiny, minute, microscopic" },
+            { kernel: `The elephant was ${highlightAdv("big")}.`, constraint: "Use a word implying weight.", solution: "heavy, massive, ponderous" },
+            { kernel: `The sky was ${highlightAdv("blue")}.`, constraint: "Use a specific shade of blue.", solution: "azure, sapphire, indigo" },
+            { kernel: `The grass was ${highlightAdv("green")}.`, constraint: "Use a specific shade of green.", solution: "emerald, lime, jade" },
+            { kernel: `The apple was ${highlightAdv("red")}.`, constraint: "Use a specific shade of red.", solution: "crimson, scarlet, ruby" },
+            { kernel: `The cloud was ${highlightAdv("white")}.`, constraint: "Use a word describing texture.", solution: "fluffy, cottony, wispy" },
+            { kernel: `The night was ${highlightAdv("black")}.`, constraint: "Use a word describing depth.", solution: "inky, pitch-black, abyss-like" },
+            { kernel: `The hero was ${highlightAdv("strong")}.`, constraint: "Use a word implying power.", solution: "powerful, mighty, potent" },
+            { kernel: `The villain was ${highlightAdv("weak")}.`, constraint: "Use a word implying lack of power.", solution: "powerless, feeble, impotent" },
+            { kernel: `The wizard was ${highlightAdv("old")}.`, constraint: "Use a word implying wisdom.", solution: "wise, sage, venerable" },
+            { kernel: `The witch was ${highlightAdv("scary")}.`, constraint: "Use a word implying evil.", solution: "wicked, malevolent, sinister" },
+            { kernel: `The princess was ${highlightAdv("pretty")}.`, constraint: "Use a word implying grace.", solution: "graceful, elegant, refined" },
+            { kernel: `The prince was ${highlightAdv("handsome")}.`, constraint: "Use a word implying charm.", solution: "charming, dashing, debonair" },
+            { kernel: `The castle was ${highlightAdv("big")}.`, constraint: "Use a word implying grandeur.", solution: "grand, magnificent, palatial" },
+            { kernel: `The dungeon was ${highlightAdv("dark")}.`, constraint: "Use a word implying hopelessness.", solution: "bleak, dismal, hopeless" },
+            { kernel: `The dragon was ${highlightAdv("angry")}.`, constraint: "Use a word implying rage.", solution: "enraged, furious, irate" },
+            { kernel: `The knight was ${highlightAdv("tired")}.`, constraint: "Use a word implying exhaustion.", solution: "exhausted, weary, drained" },
+            { kernel: `The sword was ${highlightAdv("sharp")}.`, constraint: "Use a word implying danger.", solution: "dangerous, deadly, lethal" },
+            { kernel: `The shield was ${highlightAdv("strong")}.`, constraint: "Use a word implying durability.", solution: "durable, sturdy, tough" },
+            { kernel: `The journey was ${highlightAdv("long")}.`, constraint: "Use a word implying difficulty.", solution: "arduous, grueling, demanding" },
+            { kernel: `The path was ${highlightAdv("hard")}.`, constraint: "Use a word implying obstacles.", solution: "treacherous, obstacle-ridden, blocked" },
+            { kernel: `The forest was ${highlightAdv("quiet")}.`, constraint: "Use a word implying peace.", solution: "peaceful, serene, tranquil" },
+            { kernel: `The river was ${highlightAdv("fast")}.`, constraint: "Use a word implying speed.", solution: "rapid, swift, rushing" },
+            { kernel: `The mountain was ${highlightAdv("high")}.`, constraint: "Use a word implying reaching the sky.", solution: "soaring, sky-scraping, lofty" },
+            { kernel: `The valley was ${highlightAdv("low")}.`, constraint: "Use a word implying depth.", solution: "deep, sunken, depressed" },
+            { kernel: `The cave was ${highlightAdv("scary")}.`, constraint: "Use a word implying darkness.", solution: "dark, pitch-black, unlit" },
+            { kernel: `The desert was ${highlightAdv("hot")}.`, constraint: "Use a word implying dryness.", solution: "arid, parched, dry" },
+            { kernel: `The ocean was ${highlightAdv("deep")}.`, constraint: "Use a word implying vastness.", solution: "vast, boundless, infinite" },
+            { kernel: `The island was ${highlightAdv("small")}.`, constraint: "Use a word implying isolation.", solution: "isolated, remote, lonely" },
+            { kernel: `The city was ${highlightAdv("noisy")}.`, constraint: "Use a word implying annoyance.", solution: "annoying, irritating, bothersome" },
+            { kernel: `The village was ${highlightAdv("quiet")}.`, constraint: "Use a word implying sleepiness.", solution: "sleepy, drowsy, slumbering" },
+            { kernel: `The farm was ${highlightAdv("busy")}.`, constraint: "Use a word implying work.", solution: "industrious, hardworking, productive" },
+            { kernel: `The market was ${highlightAdv("crowded")}.`, constraint: "Use a word implying energy.", solution: "energetic, lively, vibrant" },
+            { kernel: `The school was ${highlightAdv("boring")}.`, constraint: "Use a word implying dullness.", solution: "dull, uninteresting, lackluster" },
+            { kernel: `The playground was ${highlightAdv("fun")}.`, constraint: "Use a word implying joy.", solution: "joyful, cheerful, happy" },
+            { kernel: `The library was ${highlightAdv("quiet")}.`, constraint: "Use a word implying study.", solution: "studious, scholarly, academic" },
+            { kernel: `The hospital was ${highlightAdv("clean")}.`, constraint: "Use a word implying sterility.", solution: "sterile, antiseptic, hygienic" },
+            { kernel: `The doctor was ${highlightAdv("smart")}.`, constraint: "Use a word implying skill.", solution: "skilled, expert, proficient" },
+            { kernel: `The nurse was ${highlightAdv("kind")}.`, constraint: "Use a word implying compassion.", solution: "compassionate, empathetic, understanding" },
+            { kernel: `The patient was ${highlightAdv("sick")}.`, constraint: "Use a word implying weakness.", solution: "weak, frail, infirm" },
+            { kernel: `The medicine was ${highlightAdv("bad")}.`, constraint: "Use a word implying bitterness.", solution: "bitter, foul, nasty" },
+            { kernel: `The food was ${highlightAdv("good")}.`, constraint: "Use a word implying nutrition.", solution: "nutritious, healthy, wholesome" },
+            { kernel: `The drink was ${highlightAdv("cold")}.`, constraint: "Use a word implying refreshment.", solution: "refreshing, cooling, invigorating" },
+            { kernel: `The bed was ${highlightAdv("hard")}.`, constraint: "Use a word implying discomfort.", solution: "uncomfortable, stiff, unyielding" },
+            { kernel: `The pillow was ${highlightAdv("soft")}.`, constraint: "Use a word implying comfort.", solution: "comfortable, plush, cushioning" },
+            { kernel: `The blanket was ${highlightAdv("warm")}.`, constraint: "Use a word implying coziness.", solution: "cozy, snug, comforting" },
+            { kernel: `The dream was ${highlightAdv("weird")}.`, constraint: "Use a word implying strangeness.", solution: "strange, bizarre, surreal" },
+            { kernel: `The nightmare was ${highlightAdv("scary")}.`, constraint: "Use a word implying terror.", solution: "terrifying, horrifying, petrifying" },
+            { kernel: `The morning was ${highlightAdv("bright")}.`, constraint: "Use a word implying hope.", solution: "hopeful, promising, optimistic" },
+            { kernel: `The evening was ${highlightAdv("dark")}.`, constraint: "Use a word implying relaxation.", solution: "relaxing, peaceful, calm" },
+            { kernel: `The winter was ${highlightAdv("cold")}.`, constraint: "Use a word implying freezing.", solution: "freezing, frosty, icy" },
+            { kernel: `The summer was ${highlightAdv("hot")}.`, constraint: "Use a word implying sweltering.", solution: "sweltering, baking, roasting" },
+            { kernel: `The spring was ${highlightAdv("nice")}.`, constraint: "Use a word implying pleasantness.", solution: "pleasant, delightful, lovely" },
+            { kernel: `The autumn was ${highlightAdv("cool")}.`, constraint: "Use a word implying crispness.", solution: "crisp, brisk, refreshing" },
+            { kernel: `The rain was ${highlightAdv("heavy")}.`, constraint: "Use a word implying flooding.", solution: "flooding, drenching, soaking" },
+            { kernel: `The snow was ${highlightAdv("deep")}.`, constraint: "Use a word implying covering.", solution: "covering, blanketing, burying" },
+            { kernel: `The wind was ${highlightAdv("strong")}.`, constraint: "Use a word implying gale force.", solution: "gale-force, hurricane-force, tempestuous" },
+            { kernel: `The fog was ${highlightAdv("thick")}.`, constraint: "Use a word implying blindness.", solution: "blinding, obscuring, hiding" },
+            { kernel: `The sun was ${highlightAdv("bright")}.`, constraint: "Use a word implying warmth.", solution: "warming, heating, toasting" },
+            { kernel: `The moon was ${highlightAdv("beautiful")}.`, constraint: "Use a word implying romance.", solution: "romantic, enchanting, magical" },
+            { kernel: `The stars were ${highlightAdv("bright")}.`, constraint: "Use a word implying distance.", solution: "distant, remote, faraway" },
+            { kernel: `The space was ${highlightAdv("empty")}.`, constraint: "Use a word implying void.", solution: "void, vacuum, nothingness" }
+        ];
+
+        // Level 3: The Precision Engineer (Year 10-12)
+        const insanityData = [
+            // Original 35
+            { kernel: `The writer ${highlightIns("shows")} this theme.`, constraint: "Use a verb meaning 'to explain clearly'.", solution: "elucidates, clarifies, explicates" },
+            { kernel: `The writer ${highlightIns("shows")} this theme.`, constraint: "Use a verb meaning 'to represent'.", solution: "exemplifies, embodies, typifies" },
+            { kernel: `This ${highlightIns("makes")} the audience sad.`, constraint: "Use a verb meaning 'to call forth' an emotion.", solution: "evokes, elicits, conjures" },
+            { kernel: `This ${highlightIns("makes")} the audience sad.`, constraint: "Use a verb meaning 'to cause'.", solution: "provokes, instigates, generates" },
+            { kernel: `The character is ${highlightIns("bad")}.`, constraint: "Use an adjective meaning 'morally wrong'.", solution: "immoral, depraved, nefarious" },
+            { kernel: `The character is ${highlightIns("bad")}.`, constraint: "Use an adjective meaning 'evil' or 'harmful'.", solution: "malevolent, malicious, pernicious" },
+            { kernel: `Hamlet is ${highlightIns("confused")}.`, constraint: "Use a noun phrase (Nominalization) for his state.", solution: "Hamlet's indecision, perplexity, ambivalence" },
+            { kernel: `The war ${highlightIns("changed")} everything.`, constraint: "Use a verb meaning 'to change form'.", solution: "transformed, altered, metamorphosed" },
+            { kernel: `The war ${highlightIns("changed")} everything.`, constraint: "Use a verb meaning 'to destroy'.", solution: "devastated, decimated, obliterated" },
+            { kernel: `The ending is ${highlightIns("weird")}.`, constraint: "Use an adjective meaning 'unclear'.", solution: "ambiguous, equivocal, cryptic" },
+            { kernel: `The ending is ${highlightIns("weird")}.`, constraint: "Use an adjective meaning 'unsettling'.", solution: "disconcerting, unnerving, jarring" },
+            { kernel: `He ${highlightIns("wants")} power.`, constraint: "Use a word meaning 'strong desire'.", solution: "craves, covets, yearns for" },
+            { kernel: `He ${highlightIns("wants")} power.`, constraint: "Use a noun meaning 'greed'.", solution: "avarice, gluttony, rapacity" },
+            { kernel: `The story is ${highlightIns("about")} freedom.`, constraint: "Use a verb meaning 'to look closely at'.", solution: "examines, explores, scrutinizes" },
+            { kernel: `The story is ${highlightIns("about")} freedom.`, constraint: "Use a verb meaning 'to criticize'.", solution: "critiques, challenges, questions" },
+            { kernel: `The argument is ${highlightIns("strong")}.`, constraint: "Use an adjective meaning 'convincing'.", solution: "compelling, persuasive, cogent" },
+            { kernel: `The argument is ${highlightIns("weak")}.`, constraint: "Use an adjective meaning 'flawed'.", solution: "flawed, tenuous, unsubstantiated" },
+            { kernel: `This ${highlightIns("stops")} the reader from liking him.`, constraint: "Use a verb meaning 'to isolate'.", solution: "alienates, estranges, distances" },
+            { kernel: `The setting is ${highlightIns("important")}.`, constraint: "Use an adjective meaning 'essential'.", solution: "integral, pivotal, crucial" },
+            { kernel: `The problem is ${highlightIns("big")}.`, constraint: "Use an adjective meaning 'widespread'.", solution: "pervasive, ubiquitous, systemic" },
+             { kernel: `The villain is ${highlightIns("fake")}.`, constraint: "Use an adjective meaning 'deceptive'.", solution: "duplicitous, deceitful, disingenuous" },
+            { kernel: `The hero is ${highlightIns("brave")}.`, constraint: "Use an adjective meaning 'determined'.", solution: "resolute, unwavering, steadfast" },
+            { kernel: `The theme is ${highlightIns("hidden")}.`, constraint: "Use an adjective meaning 'under the surface'.", solution: "subtle, implicit, underlying" },
+            { kernel: `The society is ${highlightIns("unfair")}.`, constraint: "Use an adjective meaning 'unjust'.", solution: "inequitable, oppressive, discriminatory" },
+            { kernel: `The conflict ${highlightIns("gets worse")}.`, constraint: "Use a verb meaning 'to increase'.", solution: "escalates, intensifies, heightens" },
+            { kernel: `The author ${highlightIns("uses")} imagery.`, constraint: "Use a verb meaning 'to use effectively'.", solution: "employs, utilizes, harnesses" },
+            { kernel: `This ${highlightIns("adds to")} the tension.`, constraint: "Use a verb meaning 'to make greater'.", solution: "amplifies, heightens, exacerbates" },
+            { kernel: `The descriptions are ${highlightIns("detailed")}.`, constraint: "Use an adjective meaning 'complex'.", solution: "intricate, elaborate, nuanced" },
+            { kernel: `The mood is ${highlightIns("sad")}.`, constraint: "Use an adjective meaning 'gloomy'.", solution: "melancholic, somber, despondent" },
+            { kernel: `This idea is ${highlightIns("old")}.`, constraint: "Use an adjective meaning 'out of date'.", solution: "archaic, obsolete, antiquated" },
+            { kernel: `He is a ${highlightIns("loner")}.`, constraint: "Use a noun meaning 'someone who lives alone'.", solution: "recluse, hermit, outcast" },
+            { kernel: `The result was ${highlightIns("lucky")}.`, constraint: "Use an adjective meaning 'happening by chance'.", solution: "fortuitous, accidental, incidental" },
+            { kernel: `Her view is ${highlightIns("narrow")}.`, constraint: "Use an adjective meaning 'limited'.", solution: "myopic, parochial, insular" },
+            { kernel: `The plan is ${highlightIns("risky")}.`, constraint: "Use an adjective meaning 'dangerous'.", solution: "precarious, hazardous, perilous" },
+            { kernel: `The statement is ${highlightIns("wrong")}.`, constraint: "Use an adjective meaning 'incorrect'.", solution: "erroneous, fallacious, inaccurate" },
+            
+            // New Entries (36-100)
+            { kernel: `The evidence is ${highlightIns("clear")}.`, constraint: "Use an adjective meaning 'cannot be denied'.", solution: "irrefutable, undeniable, indisputable" },
+            { kernel: `The evidence is ${highlightIns("clear")}.`, constraint: "Use an adjective meaning 'easy to see'.", solution: "manifest, apparent, obvious" },
+            { kernel: `The theory is ${highlightIns("new")}.`, constraint: "Use an adjective meaning 'original'.", solution: "novel, innovative, groundbreaking" },
+            { kernel: `The theory is ${highlightIns("new")}.`, constraint: "Use an adjective meaning 'modern'.", solution: "contemporary, current, modern" },
+            { kernel: `The analysis is ${highlightIns("deep")}.`, constraint: "Use an adjective meaning 'thorough'.", solution: "comprehensive, exhaustive, rigorous" },
+            { kernel: `The analysis is ${highlightIns("deep")}.`, constraint: "Use an adjective meaning 'insightful'.", solution: "profound, incisive, penetrating" },
+            { kernel: `The poem is ${highlightIns("short")}.`, constraint: "Use an adjective meaning 'brief'.", solution: "concise, succinct, terse" },
+            { kernel: `The poem is ${highlightIns("short")}.`, constraint: "Use an adjective meaning 'to the point'.", solution: "pithy, laconic, compact" },
+            { kernel: `The imagery is ${highlightIns("strong")}.`, constraint: "Use an adjective meaning 'powerful'.", solution: "potent, impactful, striking" },
+            { kernel: `The imagery is ${highlightIns("strong")}.`, constraint: "Use an adjective meaning 'memorable'.", solution: "indelible, resonant, evocative" },
+            { kernel: `The contrast is ${highlightIns("sharp")}.`, constraint: "Use an adjective meaning 'clear'.", solution: "stark, distinct, pronounced" },
+            { kernel: `The contrast is ${highlightIns("sharp")}.`, constraint: "Use an adjective meaning 'dramatic'.", solution: "dramatic, vivid, intense" },
+            { kernel: `The tone is ${highlightIns("serious")}.`, constraint: "Use an adjective meaning 'grave'.", solution: "solemn, grave, earnest" },
+            { kernel: `The tone is ${highlightIns("serious")}.`, constraint: "Use an adjective meaning 'severe'.", solution: "austere, stern, severe" },
+            { kernel: `The style is ${highlightIns("simple")}.`, constraint: "Use an adjective meaning 'plain'.", solution: "unadorned, plain, austere" },
+            { kernel: `The style is ${highlightIns("simple")}.`, constraint: "Use an adjective meaning 'minimalist'.", solution: "minimalist, spare, economical" },
+            { kernel: `The vocabulary is ${highlightIns("hard")}.`, constraint: "Use an adjective meaning 'complex'.", solution: "esoteric, abstruse, recondite" },
+            { kernel: `The vocabulary is ${highlightIns("hard")}.`, constraint: "Use an adjective meaning 'difficult to understand'.", solution: "inscrutable, opaque, dense" },
+            { kernel: `The structure is ${highlightIns("messy")}.`, constraint: "Use an adjective meaning 'disorganized'.", solution: "chaotic, disjointed, incoherent" },
+            { kernel: `The structure is ${highlightIns("messy")}.`, constraint: "Use an adjective meaning 'random'.", solution: "haphazard, scattered, rambling" },
+            { kernel: `The meaning is ${highlightIns("clear")}.`, constraint: "Use an adjective meaning 'obvious'.", solution: "explicit, overt, patent" },
+            { kernel: `The meaning is ${highlightIns("clear")}.`, constraint: "Use an adjective meaning 'unambiguous'.", solution: "univocal, unequivocal, distinct" },
+            { kernel: `The author ${highlightIns("thinks")} about life.`, constraint: "Use a verb meaning 'to think deeply'.", solution: "contemplates, ponders, ruminates on" },
+            { kernel: `The author ${highlightIns("thinks")} about life.`, constraint: "Use a verb meaning 'to consider'.", solution: "reflects on, considers, meditates on" },
+            { kernel: `The poem ${highlightIns("talks about")} death.`, constraint: "Use a verb meaning 'to deal with'.", solution: "addresses, confronts, tackles" },
+            { kernel: `The poem ${highlightIns("talks about")} death.`, constraint: "Use a verb meaning 'to discuss'.", solution: "discusses, explores, investigates" },
+            { kernel: `The play ${highlightIns("criticizes")} society.`, constraint: "Use a verb meaning 'to attack'.", solution: "assails, attacks, condemns" },
+            { kernel: `The play ${highlightIns("criticizes")} society.`, constraint: "Use a verb meaning 'to mock'.", solution: "satirizes, mocks, lampoons" },
+            { kernel: `The novel ${highlightIns("support")} this view.`, constraint: "Use a verb meaning 'to back up'.", solution: "corroborates, substantiates, validates" },
+            { kernel: `The novel ${highlightIns("support")} this view.`, constraint: "Use a verb meaning 'to confirm'.", solution: "confirms, affirms, ratifies" },
+            { kernel: `This ${highlightIns("proves")} his point.`, constraint: "Use a verb meaning 'to show to be true'.", solution: "demonstrates, verifies, establishes" },
+            { kernel: `This ${highlightIns("proves")} his point.`, constraint: "Use a verb meaning 'to validate'.", solution: "validates, authenticates, confirms" },
+            { kernel: `The text ${highlightIns("suggests")} a link.`, constraint: "Use a verb meaning 'to imply'.", solution: "implies, insinuates, intimates" },
+            { kernel: `The text ${highlightIns("suggests")} a link.`, constraint: "Use a verb meaning 'to hint at'.", solution: "alludes to, hints at, foreshadows" },
+            { kernel: `The image ${highlightIns("represents")} hope.`, constraint: "Use a verb meaning 'to stand for'.", solution: "symbolizes, signifies, denotes" },
+            { kernel: `The image ${highlightIns("represents")} hope.`, constraint: "Use a verb meaning 'to embody'.", solution: "embodies, personifies, incarnates" },
+            { kernel: `The character ${highlightIns("changes")}.`, constraint: "Use a verb meaning 'to develop'.", solution: "evolves, develops, matures" },
+            { kernel: `The character ${highlightIns("changes")}.`, constraint: "Use a verb meaning 'to grow'.", solution: "grows, progresses, advances" },
+            { kernel: `The plot ${highlightIns("moves")} fast.`, constraint: "Use a verb meaning 'to speed up'.", solution: "accelerates, quickens, hastens" },
+            { kernel: `The plot ${highlightIns("moves")} fast.`, constraint: "Use a verb meaning 'to rush'.", solution: "rushes, races, speeds" },
+            { kernel: `The ending ${highlightIns("surprises")} us.`, constraint: "Use a verb meaning 'to shock'.", solution: "shocks, stuns, astounds" },
+            { kernel: `The ending ${highlightIns("surprises")} us.`, constraint: "Use a verb meaning 'to confuse'.", solution: "confounds, baffles, bewilders" },
+            { kernel: `The reader ${highlightIns("understands")} him.`, constraint: "Use a verb meaning 'to feel for'.", solution: "empathizes with, sympathizes with, relates to" },
+            { kernel: `The reader ${highlightIns("understands")} him.`, constraint: "Use a verb meaning 'to grasp'.", solution: "comprehends, grasps, apprehends" },
+            { kernel: `The poet ${highlightIns("focuses on")} nature.`, constraint: "Use a verb meaning 'to concentrate on'.", solution: "concentrates on, centers on, highlights" },
+            { kernel: `The poet ${highlightIns("focuses on")} nature.`, constraint: "Use a verb meaning 'to emphasize'.", solution: "emphasizes, stresses, underscores" },
+            { kernel: `The writer ${highlightIns("uses")} humor.`, constraint: "Use a verb meaning 'to employ'.", solution: "employs, utilizes, wields" },
+            { kernel: `The writer ${highlightIns("uses")} humor.`, constraint: "Use a verb meaning 'to apply'.", solution: "applies, implements, exercises" },
+            { kernel: `The play is ${highlightIns("funny")}.`, constraint: "Use an adjective meaning 'amusing'.", solution: "humorous, witty, comical" },
+            { kernel: `The play is ${highlightIns("funny")}.`, constraint: "Use an adjective meaning 'hilarious'.", solution: "hilarious, uproarious, side-splitting" },
+            { kernel: `The tone is ${highlightIns("angry")}.`, constraint: "Use an adjective meaning 'furious'.", solution: "furious, irate, enraged" },
+            { kernel: `The tone is ${highlightIns("angry")}.`, constraint: "Use an adjective meaning 'bitter'.", solution: "bitter, acrimonious, resentful" },
+            { kernel: `The mood is ${highlightIns("scary")}.`, constraint: "Use an adjective meaning 'frightening'.", solution: "frightening, terrifying, chilling" },
+            { kernel: `The mood is ${highlightIns("scary")}.`, constraint: "Use an adjective meaning 'creepy'.", solution: "eerie, spooky, macabre" },
+            { kernel: `The style is ${highlightIns("fancy")}.`, constraint: "Use an adjective meaning 'elaborate'.", solution: "elaborate, ornate, florid" },
+            { kernel: `The style is ${highlightIns("fancy")}.`, constraint: "Use an adjective meaning 'decorative'.", solution: "decorative, embellished, baroque" },
+            { kernel: `The language is ${highlightIns("flowery")}.`, constraint: "Use an adjective meaning 'overly decorated'.", solution: "grandiloquent, bombastic, pretentious" },
+            { kernel: `The language is ${highlightIns("flowery")}.`, constraint: "Use an adjective meaning 'wordy'.", solution: "verbose, wordy, prolix" },
+            { kernel: `The description is ${highlightIns("good")}.`, constraint: "Use an adjective meaning 'effective'.", solution: "effective, successful, adept" },
+            { kernel: `The description is ${highlightIns("good")}.`, constraint: "Use an adjective meaning 'skillful'.", solution: "skillful, masterful, accomplished" },
+            { kernel: `The argument is ${highlightIns("bad")}.`, constraint: "Use an adjective meaning 'weak'.", solution: "weak, feeble, unconvincing" },
+            { kernel: `The argument is ${highlightIns("bad")}.`, constraint: "Use an adjective meaning 'illogical'.", solution: "illogical, irrational, unreasonable" },
+            { kernel: `The conclusion is ${highlightIns("wrong")}.`, constraint: "Use an adjective meaning 'incorrect'.", solution: "incorrect, erroneous, mistaken" },
+            { kernel: `The conclusion is ${highlightIns("wrong")}.`, constraint: "Use an adjective meaning 'false'.", solution: "false, untrue, fallacious" },
+            { kernel: `The evidence is ${highlightIns("missing")}.`, constraint: "Use an adjective meaning 'absent'.", solution: "absent, lacking, nonexistent" },
+            { kernel: `The evidence is ${highlightIns("missing")}.`, constraint: "Use an adjective meaning 'insufficient'.", solution: "insufficient, inadequate, scant" },
+            { kernel: `The theory is ${highlightIns("proven")}.`, constraint: "Use an adjective meaning 'verified'.", solution: "verified, confirmed, substantiated" }
+        ];
+
+        // --- APP LOGIC ---
+
+        const state = {
+            beginner: null,
+            advanced: null,
+            insanity: null
+        };
+
+        const datasets = {
+            beginner: beginnerData,
+            advanced: advancedData,
+            insanity: insanityData
+        };
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            lucide.createIcons();
+        }
+
+        function getRandomChallenge(level) {
+            const data = datasets[level];
+            const randomIndex = Math.floor(Math.random() * data.length);
+            return data[randomIndex];
+        }
+
+        function loadNewChallenge(level) {
+            // 1. Get random data
+            const challenge = getRandomChallenge(level);
+            state[level] = challenge;
+            
+            // 2. Update UI
+            document.getElementById(`kernel-${level}`).innerHTML = challenge.kernel; // Use innerHTML for spans
+            document.getElementById(`constraint-${level}`).textContent = challenge.constraint;
+            
+            // 3. Clear Input
+            document.getElementById(`editor-${level}`).value = "";
+            
+            // 4. Hide results
+            const resultCard = document.getElementById(`result-${level}`);
+            resultCard.classList.add('hidden');
+        }
+
+        function revealSolution(level) {
+            const currentChallenge = state[level];
+            if (!currentChallenge) return;
+
+            const resultCard = document.getElementById(`result-${level}`);
+            const solutionText = document.getElementById(`solution-${level}`);
+
+            // Show data
+            solutionText.textContent = currentChallenge.solution;
+
+            // Reveal card
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Initialize icons and load initial data
+        window.addEventListener('DOMContentLoaded', () => {
+            loadNewChallenge('beginner');
+            loadNewChallenge('advanced');
+            loadNewChallenge('insanity');
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>
